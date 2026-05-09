@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golpo Prokash - সাধারণ ভার্সন</title>
+    <style>
+        /* CSS স্টাইল */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            transition: 0.3s;
+        }
+
+        .dark-mode {
+            background-color: #1a1a1a;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .dark-mode .card {
+            background: #2d2d2d;
+            color: #fff;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        button {
+            background-color: #2563eb;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        .book-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .book-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 10px;
+            background: #fff;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Golpo Prokash</h1>
+    <button onclick="toggleDarkMode()">ডার্ক মোড পরিবর্তন করুন</button>
+
+    <div class="card">
+        <h3>বই আপলোড (অ্যাডমিন)</h3>
+        <input type="password" id="adminPin" placeholder="পিন দিন (৬২৪৪)">
+        <div id="uploadForm" style="display: none; margin-top: 15px;">
+            <input type="text" id="bookTitle" placeholder="বইয়ের নাম">
+            <input type="text" id="writerName" placeholder="লেখকের নাম">
+            <input type="file" id="pdfFile" accept="application/pdf">
+            <button onclick="uploadBook()">আপলোড করুন</button>
+        </div>
+        <button id="verifyBtn" onclick="checkPin()">ভেরিফাই পিন</button>
+    </div>
+
+    <h2>লাইব্রেরি</h2>
+    <div id="booksGrid" class="book-list">
+        <!-- এখানে বইগুলো দেখাবে -->
+    </div>
+</div>
+
+<script>
+    // JavaScript লজিক
+    let books = JSON.parse(localStorage.getItem('simple-books')) || [];
+
+    function checkPin() {
+        const pin = document.getElementById('adminPin').value;
+        if (pin === '6244') {
+            document.getElementById('uploadForm').style.display = 'block';
+            document.getElementById('verifyBtn').style.display = 'none';
+            alert('অ্যাক্সেস অনুমোদিত!');
+        } else {
+            alert('ভুল পিন!');
+        }
+    }
+
+    function uploadBook() {
+        const title = document.getElementById('bookTitle').value;
+        const writer = document.getElementById('writerName').value;
+        const fileInput = document.getElementById('pdfFile');
+
+        if (!title || !writer || !fileInput.files[0]) {
+            alert('সবগুলো ঘর পূরণ করুন!');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const newBook = {
+                id: Date.now(),
+                title: title,
+                writer: writer,
+                pdf: e.target.result
+            };
+            books.push(newBook);
+            localStorage.setItem('simple-books', JSON.stringify(books));
+            renderBooks();
+            alert('বই আপলোড হয়েছে!');
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function renderBooks() {
+        const grid = document.getElementById('booksGrid');
+        grid.innerHTML = '';
+        books.forEach(book => {
+            grid.innerHTML += `
+                <div class="book-item">
+                    <h4>${book.title}</h4>
+                    <p>লেখক: ${book.writer}</p>
+                    <a href="${book.pdf}" download="${book.title}.pdf">
+                        <button>ডাউনলোড PDF</button>
+                    </a>
+                </div>
+            `;
+        });
+    }
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+    }
+
+    // শুরুতে বইগুলো লোড করা
+    renderBooks();
+</script>
+
+</body>
+</html>
